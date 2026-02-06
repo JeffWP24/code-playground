@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS & HTML Practice Playground</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .main-height {
+            height: calc(100vh - 64px);
+        }
+        #preview-iframe {
+            background-color: white;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .code-input {
+            font-family: 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+            resize: none;
+            scrollbar-width: thin;
+        }
+        .tab-active {
+            border-bottom: 2px solid #6366f1;
+            color: #4f46e5;
+            background-color: white;
+        }
+        .editor-panel {
+            display: none;
+        }
+        .editor-panel.active {
+            display: flex;
+        }
+        /* Ensure the preview is always visible */
+        .preview-container {
+            display: flex !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans overflow-hidden">
+
+    <!-- Header -->
+    <nav class="bg-white border-b border-slate-200 h-16 flex items-center px-6">
+        <div class="flex items-center gap-2 mr-8">
+            <div class="bg-indigo-600 p-1.5 rounded-lg text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+            </div>
+            <h1 class="text-lg font-bold tracking-tight text-slate-800">DevStudio<span class="text-indigo-600">.</span></h1>
+        </div>
+        
+        <div class="flex gap-4 ml-auto">
+            <button onclick="toggleLayout()" class="text-slate-500 hover:text-slate-800 text-sm font-medium flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
+                Flip Layout
+            </button>
+            <button onclick="resetCode()" class="text-slate-500 hover:text-slate-800 text-sm font-medium flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Reset
+            </button>
+            <button onclick="copyCode()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                Copy
+            </button>
+        </div>
+    </nav>
+
+    <main id="app-main" class="flex flex-col lg:flex-row main-height">
+        <!-- Sidebar Editors -->
+        <div id="editor-section" class="w-full lg:w-1/2 flex flex-col border-r border-slate-200 bg-slate-50 overflow-hidden">
+            <!-- Tab Navigation -->
+            <div class="flex bg-slate-100 border-b border-slate-200 px-2">
+                <button onclick="switchTab('html')" id="tab-html" class="px-6 py-3 text-sm font-bold uppercase tracking-wider tab-active transition-all">
+                    index.html
+                </button>
+                <button onclick="switchTab('css')" id="tab-css" class="px-6 py-3 text-sm font-bold uppercase tracking-wider text-slate-500 hover:text-slate-700 transition-all">
+                    styles.css
+                </button>
+            </div>
+
+            <!-- HTML Panel -->
+            <div id="panel-html" class="editor-panel active flex-1 flex-col overflow-hidden">
+                <div class="bg-indigo-50 px-4 py-2 text-[11px] text-indigo-700 font-bold uppercase border-b border-indigo-100 flex justify-between items-center">
+                    <span>Structure & Inline Styles</span>
+                    <span class="opacity-50">HTML5</span>
+                </div>
+                <textarea id="html-code" class="code-input flex-1 p-6 text-[15px] leading-relaxed focus:outline-none bg-white" spellcheck="false" oninput="updatePreview()"><div style="max-width: 400px; margin: 40px auto; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; border: 2px solid #e2e8f0; background: white;">
+  <h1 style="color: #1e293b; font-size: 2rem; margin-bottom: 1rem;">Live Preview</h1>
+  <p class="subtitle">I'm now visible on all screen sizes!</p>
+  <button class="action-button">Keep Practicing</button>
+</div></textarea>
+            </div>
+
+            <!-- CSS Panel -->
+            <div id="panel-css" class="editor-panel flex-1 flex-col overflow-hidden">
+                <div class="bg-indigo-50 px-4 py-2 text-[11px] text-indigo-700 font-bold uppercase border-b border-indigo-100">
+                    <span>Global Stylesheet</span>
+                </div>
+                <textarea id="css-code" class="code-input flex-1 p-6 text-[15px] leading-relaxed focus:outline-none bg-white" spellcheck="false" oninput="updatePreview()">body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.subtitle {
+  color: #64748b;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+.action-button {
+  background: #6366f1;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-button:hover {
+  background: #4f46e5;
+  transform: translateY(-2px);
+}</textarea>
+            </div>
+        </div>
+
+        <!-- Preview Area -->
+        <div id="preview-section" class="w-full lg:w-1/2 flex flex-col bg-slate-200 p-4 overflow-hidden preview-container">
+            <div class="flex items-center gap-2 mb-3 px-2">
+                <div class="flex gap-1.5">
+                    <div class="w-3 h-3 rounded-full bg-red-400/60"></div>
+                    <div class="w-3 h-3 rounded-full bg-amber-400/60"></div>
+                    <div class="w-3 h-3 rounded-full bg-emerald-400/60"></div>
+                </div>
+                <div class="bg-white/80 px-3 py-1 rounded text-[10px] font-mono text-slate-500 ml-4 flex-1 truncate">
+                    preview://live-render
+                </div>
+            </div>
+            <div class="flex-1 bg-white rounded-xl shadow-inner overflow-hidden border border-slate-300">
+                <iframe id="preview-iframe"></iframe>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-8 right-8 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl opacity-0 transform translate-y-4 transition-all duration-300 pointer-events-none">
+        Copied to clipboard!
+    </div>
+
+    <script>
+        const htmlEditor = document.getElementById('html-code');
+        const cssEditor = document.getElementById('css-code');
+        const previewIframe = document.getElementById('preview-iframe');
+        const toast = document.getElementById('toast');
+        const appMain = document.getElementById('app-main');
+
+        function switchTab(type) {
+            document.getElementById('tab-html').className = `px-6 py-3 text-sm font-bold uppercase tracking-wider transition-all ${type === 'html' ? 'tab-active' : 'text-slate-500 hover:text-slate-700'}`;
+            document.getElementById('tab-css').className = `px-6 py-3 text-sm font-bold uppercase tracking-wider transition-all ${type === 'css' ? 'tab-active' : 'text-slate-500 hover:text-slate-700'}`;
+            document.getElementById('panel-html').classList.toggle('active', type === 'html');
+            document.getElementById('panel-css').classList.toggle('active', type === 'css');
+        }
+
+        function toggleLayout() {
+            const isRow = appMain.classList.contains('lg:flex-row');
+            if (isRow) {
+                appMain.classList.remove('lg:flex-row');
+                appMain.classList.add('lg:flex-col');
+                document.getElementById('editor-section').classList.replace('lg:w-1/2', 'lg:w-full');
+                document.getElementById('editor-section').classList.add('lg:h-1/2');
+                document.getElementById('preview-section').classList.replace('lg:w-1/2', 'lg:w-full');
+                document.getElementById('preview-section').classList.add('lg:h-1/2');
+            } else {
+                appMain.classList.add('lg:flex-row');
+                appMain.classList.remove('lg:flex-col');
+                document.getElementById('editor-section').classList.replace('lg:w-full', 'lg:w-1/2');
+                document.getElementById('editor-section').classList.remove('lg:h-1/2');
+                document.getElementById('preview-section').classList.replace('lg:w-full', 'lg:w-1/2');
+                document.getElementById('preview-section').classList.remove('lg:h-1/2');
+            }
+        }
+
+        function updatePreview() {
+            const combinedContent = `
+                <!DOCTYPE html>
+                <html>
+                    <head>
+                        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+                        <style>${cssEditor.value}</style>
+                    </head>
+                    <body>${htmlEditor.value}</body>
+                </html>
+            `;
+            const doc = previewIframe.contentWindow.document;
+            doc.open();
+            doc.write(combinedContent);
+            doc.close();
+        }
+
+        function resetCode() {
+            if (confirm("Reset code?")) location.reload();
+        }
+
+        function copyCode() {
+            const code = `<style>${cssEditor.value}</style>\n${htmlEditor.value}`;
+            navigator.clipboard.writeText(code).then(() => {
+                toast.style.opacity = "1";
+                toast.style.transform = "translateY(0)";
+                setTimeout(() => { toast.style.opacity = "0"; toast.style.transform = "translateY(1rem)"; }, 2000);
+            });
+        }
+
+        window.onload = updatePreview;
+    </script>
+</body>
+</html>
